@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:dynamic_forms/dynamic_forms.dart';
 
 void main() {
-  runApp(const ExampleApp());
+  runApp(const MyApp());
 }
 
-class ExampleApp extends StatelessWidget {
-  const ExampleApp({Key? key}) : super(key: key);
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
 
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     final fields = [
@@ -20,16 +25,14 @@ class ExampleApp extends StatelessWidget {
         'hint': 'Enter your full name',
       },
       {
-        'name': 'age',
-        'type': 'number',
-        'label': 'Age',
-        'hint': 'Your age',
+        'name': 'email',
+        'type': 'text',
+        'label': 'Full email',
+        'required': false,
+        'hint': 'Enter your email',
       },
-      {
-        'name': 'bio',
-        'type': 'textarea',
-        'label': 'Short bio',
-      },
+      {'name': 'age', 'type': 'number', 'label': 'Age', 'hint': 'Your age'},
+      {'name': 'bio', 'type': 'textarea', 'label': 'Short bio'},
       {
         'name': 'role',
         'type': 'dropdown',
@@ -41,34 +44,43 @@ class ExampleApp extends StatelessWidget {
         'type': 'checkbox',
         'label': 'Subscribe to newsletter',
         'initialValue': true,
-      }
+      },
     ];
 
     return MaterialApp(
       title: 'Dynamic Forms Example',
+      localizationsDelegates: const [
+        DefaultMaterialLocalizations.delegate,
+        DefaultWidgetsLocalizations.delegate,
+      ],
       home: Scaffold(
         appBar: AppBar(title: const Text('Dynamic Forms Example')),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: DynamicForm(
-              fields: fields,
-              onSubmit: (values) {
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('Form submitted'),
-                    content: Text(values.toString()),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('OK'))
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
+        body: Builder(
+          builder: (context) {
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: DynamicForm(
+                  fields: fields,
+                  onSubmit: (values) {
+                    showDialog(
+                      context: context, // fixed context!
+                      builder: (context) => AlertDialog(
+                        title: const Text('Form submitted'),
+                        content: Text(values.toString()),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
